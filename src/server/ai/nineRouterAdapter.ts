@@ -16,15 +16,18 @@ export function normalizeNineRouterBaseUrl(raw: string): string {
 }
 
 function extractJsonObject(raw: string): string {
-  const trimmed = raw.trim();
-  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-  const candidate = fenceMatch ? fenceMatch[1].trim() : trimmed;
+  // Hapus blok <think>...</think> jika model mengembalikan reasoning
+  const withoutThink = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const fenceMatch = withoutThink.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenceMatch ? fenceMatch[1].trim() : withoutThink;
   const firstBrace = candidate.indexOf("{");
   const lastBrace = candidate.lastIndexOf("}");
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return candidate.slice(firstBrace, lastBrace + 1);
-  }
-  return candidate;
+  const sliced =
+    firstBrace !== -1 && lastBrace > firstBrace
+      ? candidate.slice(firstBrace, lastBrace + 1)
+      : candidate;
+  // Bersihkan trailing comma sebelum } atau ]
+  return sliced.replace(/,\s*([}\]])/g, "$1");
 }
 
 function parseSseContent(rawSse: string): string | undefined {
@@ -98,7 +101,7 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
             { role: "user", content: buildUserPrompt(input) },
           ],
           temperature: 0.65,
-          max_tokens: 2048,
+          max_tokens: 4096,
           stream: false,
         }),
         signal,
