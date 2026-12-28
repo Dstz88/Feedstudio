@@ -107,7 +107,7 @@ export default function NewProjectWizardPage() {
           "Kirik";
         setSelectedModel(preferred);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       window.removeEventListener("online", onOnline);
@@ -335,9 +335,8 @@ export default function NewProjectWizardPage() {
             {[1, 2, 3].map((num) => (
               <span
                 key={num}
-                className={`h-2 w-7 rounded-full ${
-                  num <= step ? "bg-amber-500" : "bg-neutral-800"
-                }`}
+                className={`h-2 w-7 rounded-full ${num <= step ? "bg-amber-500" : "bg-neutral-800"
+                  }`}
               />
             ))}
           </div>
@@ -476,11 +475,10 @@ export default function NewProjectWizardPage() {
                       key={opt.value}
                       type="button"
                       onClick={() => setTone(opt.value)}
-                      className={`min-h-11 rounded-xl border p-2.5 text-left transition ${
-                        tone === opt.value
-                          ? "border-amber-500 bg-amber-500/10 text-amber-200"
-                          : "border-neutral-800 bg-neutral-950 text-neutral-300"
-                      }`}
+                      className={`min-h-11 rounded-xl border p-2.5 text-left transition ${tone === opt.value
+                        ? "border-amber-500 bg-amber-500/10 text-amber-200"
+                        : "border-neutral-800 bg-neutral-950 text-neutral-300"
+                        }`}
                     >
                       <p className="text-xs font-bold">{opt.label}</p>
                       <p className="text-[11px] text-neutral-400">{opt.desc}</p>
@@ -510,11 +508,10 @@ export default function NewProjectWizardPage() {
                   <button
                     type="button"
                     onClick={() => setAiProvider("gemini")}
-                    className={`min-h-11 rounded-xl border p-2.5 text-left ${
-                      aiProvider === "gemini"
-                        ? "border-amber-500 bg-amber-500/10 text-amber-200"
-                        : "border-neutral-800 bg-neutral-950 text-neutral-300"
-                    }`}
+                    className={`min-h-11 rounded-xl border p-2.5 text-left ${aiProvider === "gemini"
+                      ? "border-amber-500 bg-amber-500/10 text-amber-200"
+                      : "border-neutral-800 bg-neutral-950 text-neutral-300"
+                      }`}
                   >
                     <p className="text-xs font-bold">Google Gemini</p>
                     <p className="text-[11px] text-neutral-400">
@@ -524,11 +521,10 @@ export default function NewProjectWizardPage() {
                   <button
                     type="button"
                     onClick={() => setAiProvider("ninerouter")}
-                    className={`min-h-11 rounded-xl border p-2.5 text-left ${
-                      aiProvider === "ninerouter"
-                        ? "border-amber-500 bg-amber-500/10 text-amber-200"
-                        : "border-neutral-800 bg-neutral-950 text-neutral-300"
-                    }`}
+                    className={`min-h-11 rounded-xl border p-2.5 text-left ${aiProvider === "ninerouter"
+                      ? "border-amber-500 bg-amber-500/10 text-amber-200"
+                      : "border-neutral-800 bg-neutral-950 text-neutral-300"
+                      }`}
                   >
                     <p className="text-xs font-bold">9Router (Kirik)</p>
                     <p className="text-[11px] text-neutral-400">
@@ -550,11 +546,10 @@ export default function NewProjectWizardPage() {
                       key={preset.id}
                       type="button"
                       onClick={() => setPresetId(preset.id)}
-                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border p-2.5 text-left ${
-                        presetId === preset.id
-                          ? "border-amber-500 bg-neutral-800"
-                          : "border-neutral-800 bg-neutral-950"
-                      }`}
+                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border p-2.5 text-left ${presetId === preset.id
+                        ? "border-amber-500 bg-neutral-800"
+                        : "border-neutral-800 bg-neutral-950"
+                        }`}
                     >
                       <span
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-neutral-700"
@@ -595,9 +590,9 @@ export default function NewProjectWizardPage() {
                 )}
                 {isGenerating
                   ? aiProvider === "ninerouter"
-                    ? `Menyusun Outline (${selectedModel || "9Router"})…`
-                    : "Menyusun Outline dengan Gemini…"
-                  : "Susun Outline dengan AI"}
+                    ? `Lagi Di Gawe Sabar (${selectedModel || "9Router"})…`
+                    : "Lagi Di Gawe Sabar Gemini…"
+                  : "Susun dengan AI"}
               </button>
 
               <button
@@ -606,7 +601,7 @@ export default function NewProjectWizardPage() {
                 disabled={isGenerating}
                 className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 px-4 text-xs font-bold text-neutral-300"
               >
-                Lanjut Buat Outline Manual Tanpa AI
+                Lanjut Gawe Dewek Tanpa AI
               </button>
             </div>
           </section>
