@@ -68,7 +68,6 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
           ],
           temperature: 0.65,
           max_tokens: 4096,
-          response_format: { type: "json_object" },
         }),
         signal,
       });
@@ -109,8 +108,25 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
           false
         );
       }
+      let detail = "";
+      try {
+        const errBody = (await response.json()) as {
+          error?: { message?: string } | string;
+          message?: string;
+        };
+        const rawMsg =
+          typeof errBody?.error === "string"
+            ? errBody.error
+            : errBody?.error?.message ?? errBody?.message ?? "";
+        if (rawMsg) {
+          detail = ` (${rawMsg.slice(0, 120)})`;
+        }
+      } catch {
+        // abaikan jika body error bukan JSON
+      }
+
       throw new GeminiPlannerError(
-        `9Router mengembalikan status error (${response.status}).`,
+        `9Router mengembalikan status error (${response.status})${detail}.`,
         502,
         response.status >= 500
       );
