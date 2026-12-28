@@ -203,6 +203,13 @@ export default function NewProjectWizardPage() {
 
       const data = await res.json();
       if (!res.ok) {
+        if (aiProvider === "ninerouter" && selectedModel) {
+          setNineRouterModels((prev) => {
+            const remaining = prev.filter((m) => m !== selectedModel);
+            setSelectedModel(remaining[0] ?? "");
+            return remaining;
+          });
+        }
         setAiError(data.error || "Gagal menyusun outline dengan AI.");
         return;
       }

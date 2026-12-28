@@ -29,9 +29,45 @@ export async function GET() {
           data?: Array<{ id?: string }>;
         };
         if (Array.isArray(json.data)) {
+          const isUnsupportedOrPaidModel = (id: string): boolean => {
+            const lower = id.toLowerCase();
+            // Abaikan combo (sering timeout) & model non-teks/embedding/audio/image
+            if (
+              lower === "combo" ||
+              /(embed|whisper|tts|dall-e|imagen|flux|moderation|rerank|transcribe|speech|audio|video|sora|veo)/.test(
+                lower
+              )
+            ) {
+              return true;
+            }
+            // Abaikan aggregator berbayar kecuali varian :free
+            if (
+              (lower.startsWith("openrouter/") ||
+                lower.startsWith("kilocode/") ||
+                lower.startsWith("kilogateway/")) &&
+              !lower.includes(":free")
+            ) {
+              return true;
+            }
+            // Abaikan prefix provider yang umumnya tidak terhubung / berbayar khusus
+            if (
+              /^(ag|antigravity|cc|claude|codex|chatgpt|cursor|cline|clinepass|minimax|muse|zai|qoder-cn|codebuddy-cn)\//.test(
+                lower
+              )
+            ) {
+              return true;
+            }
+            return false;
+          };
+
           nineRouterModels = json.data
             .map((m) => m.id)
-            .filter((id): id is string => typeof id === "string" && id.length > 0);
+            .filter(
+              (id): id is string =>
+                typeof id === "string" &&
+                id.length > 0 &&
+                !isUnsupportedOrPaidModel(id)
+            );
         }
       }
     } catch {
