@@ -53,7 +53,7 @@ const TUTORIAL_STEPS = [
   {
     step: "02",
     icon: Sparkles,
-    title: "Susun Outline dengan AI",
+    title: "Susun dengan AI",
     desc: "Pilih jumlah slide (4–10), gaya bahasa, serta provider AI (Google Gemini atau 9Router Kirik), lalu tinjau outline-nya.",
   },
   {
@@ -82,7 +82,7 @@ export default function HomePage() {
           setRecentProject(all[0]);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   return (
@@ -99,7 +99,7 @@ export default function HomePage() {
                 FeedStudio
               </span>
               <p className="text-[11px] text-neutral-400">
-                Carousel 1080 × 1350 px
+                By Dhesta.dev
               </p>
             </div>
           </div>
@@ -140,25 +140,6 @@ export default function HomePage() {
             <strong className="text-neutral-200">1080 × 1350 px</strong>{" "}
             langsung dari browser.
           </p>
-
-          {/* CTA Utama */}
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-            <Link
-              href="/projects/new"
-              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 text-sm font-extrabold text-neutral-950 shadow-lg active:scale-[0.99]"
-            >
-              <Plus className="h-5 w-5" />
-              Buat Carousel Baru
-            </Link>
-
-            <Link
-              href="/projects"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-neutral-800 bg-neutral-900 px-5 text-sm font-bold text-neutral-200 active:scale-[0.99]"
-            >
-              <FolderOpen className="h-4 w-4" />
-              Daftar Project {projectCount > 0 ? `(${projectCount})` : ""}
-            </Link>
-          </div>
 
           {/* Pintasan Project Terakhir */}
           {recentProject && (
