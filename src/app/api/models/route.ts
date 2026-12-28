@@ -1,9 +1,12 @@
 import { connection, NextResponse } from "next/server";
+import { normalizeNineRouterBaseUrl } from "@/server/ai/nineRouterAdapter";
 
 export async function GET() {
   await connection();
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
-  const nineBase = (process.env.NINEROUTER_BASE_URL ?? "").replace(/\/+$/, "");
+  const nineBase = normalizeNineRouterBaseUrl(
+    process.env.NINEROUTER_BASE_URL ?? ""
+  );
   const nineKey = process.env.NINEROUTER_API_KEY ?? "";
   const hasNineRouter = Boolean(nineBase && nineKey);
   const defaultNineModel = process.env.NINEROUTER_MODEL || "kimi-k2.7";

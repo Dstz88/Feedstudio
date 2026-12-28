@@ -4,6 +4,17 @@ import { buildSystemPrompt, buildUserPrompt } from "@/server/ai/prompt";
 import { AIContentPlannerProvider, PlanInput } from "@/server/ai/types";
 import { AIPlanResult } from "@/types/domain";
 
+export function normalizeNineRouterBaseUrl(raw: string): string {
+  let url = raw.trim().replace(/\/+$/, "");
+  if (!url) return "";
+  url = url.replace(/\/chat\/completions$/i, "");
+  url = url.replace(/\/models$/i, "");
+  if (!/\/v1$/i.test(url)) {
+    url = `${url}/v1`;
+  }
+  return url;
+}
+
 function stripMarkdownJsonFence(raw: string): string {
   const trimmed = raw.trim();
   const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -17,9 +28,8 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
   private readonly model: string;
 
   constructor(baseUrl?: string, apiKey?: string, model?: string) {
-    const resolvedBase = (baseUrl ?? process.env.NINEROUTER_BASE_URL ?? "").replace(
-      /\/+$/,
-      ""
+    const resolvedBase = normalizeNineRouterBaseUrl(
+      baseUrl ?? process.env.NINEROUTER_BASE_URL ?? ""
     );
     const resolvedKey = apiKey ?? process.env.NINEROUTER_API_KEY ?? "";
     const resolvedModel =
