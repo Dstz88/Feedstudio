@@ -65,6 +65,11 @@ export default function NewProjectWizardPage() {
   const [tone, setTone] = useState<ToneStyle>("edukatif");
   const [audience, setAudience] = useState("");
   const [presetId, setPresetId] = useState(DESIGN_PRESETS[0].id);
+  const [aiProvider, setAiProvider] = useState<"gemini" | "ninerouter">("gemini");
+  const [nineRouterModels, setNineRouterModels] = useState<string[]>([]);
+  const [nineRouterAvailable, setNineRouterAvailable] = useState(false);
+  const [geminiAvailable, setGeminiAvailable] = useState(true);
+  const [selectedModel, setSelectedModel] = useState("");
   const [isOnline, setIsOnline] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -80,6 +85,30 @@ export default function NewProjectWizardPage() {
     const onOffline = () => setIsOnline(false);
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
+
+    fetch("/api/models")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.providers) return;
+        const gAvail = Boolean(data.providers.gemini?.available);
+        const nAvail = Boolean(data.providers.ninerouter?.available);
+        const nModels: string[] = Array.isArray(data.providers.ninerouter?.models)
+          ? data.providers.ninerouter.models
+          : [];
+        setGeminiAvailable(gAvail);
+        setNineRouterAvailable(nAvail);
+        setNineRouterModels(nModels);
+        if (nAvail && !gAvail) {
+          setAiProvider("ninerouter");
+        }
+        if (nModels.length > 0) {
+          setSelectedModel(nModels[0]);
+        } else if (data.providers.ninerouter?.defaultModel) {
+          setSelectedModel(data.providers.ninerouter.defaultModel);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
@@ -166,6 +195,8 @@ export default function NewProjectWizardPage() {
           slideCount,
           tone,
           audience: audience.trim() || undefined,
+          provider: aiProvider,
+          model: aiProvider === "ninerouter" ? selectedModel.trim() || undefined : undefined,
         }),
       });
 
@@ -470,6 +501,70 @@ export default function NewProjectWizardPage() {
                   className="min-h-11 rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100 placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
                 />
               </label>
+
+              <div>
+                <span className="mb-2 block text-xs font-bold text-neutral-300">
+                  Provider & Model AI
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAiProvider("gemini")}
+                    className={`min-h-11 rounded-xl border p-2.5 text-left ${
+                      aiProvider === "gemini"
+                        ? "border-amber-500 bg-amber-500/10 text-amber-200"
+                        : "border-neutral-800 bg-neutral-950 text-neutral-300"
+                    }`}
+                  >
+                    <p className="text-xs font-bold">Google Gemini</p>
+                    <p className="text-[11px] text-neutral-400">
+                      {geminiAvailable ? "Siap digunakan" : "Belum dikonfigurasi"}
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAiProvider("ninerouter")}
+                    className={`min-h-11 rounded-xl border p-2.5 text-left ${
+                      aiProvider === "ninerouter"
+                        ? "border-amber-500 bg-amber-500/10 text-amber-200"
+                        : "border-neutral-800 bg-neutral-950 text-neutral-300"
+                    }`}
+                  >
+                    <p className="text-xs font-bold">9Router Proxy</p>
+                    <p className="text-[11px] text-neutral-400">
+                      {nineRouterAvailable
+                        ? `${nineRouterModels.length || 1} model tersedia`
+                        : "Belum dikonfigurasi"}
+                    </p>
+                  </button>
+                </div>
+
+                {aiProvider === "ninerouter" && (
+                  <div className="mt-2.5 flex flex-col gap-1.5">
+                    {nineRouterModels.length > 0 ? (
+                      <select
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
+                        className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100"
+                      >
+                        {nineRouterModels.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
+                        placeholder="Nama model 9Router (mis. kimi-k2.7)"
+                        className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100 placeholder:text-neutral-500"
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
 
               <div>
                 <span className="mb-2 block text-xs font-bold text-neutral-300">

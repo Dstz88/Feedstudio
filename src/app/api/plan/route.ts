@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { planRequestSchema } from "@/core/schemas";
-import { GeminiPlannerError } from "@/server/ai/geminiAdapter";
+import { GeminiContentPlanner, GeminiPlannerError } from "@/server/ai/geminiAdapter";
+import { NineRouterContentPlanner } from "@/server/ai/nineRouterAdapter";
 import { runContentPlanner } from "@/server/ai/plannerService";
 import { checkRateLimit } from "@/server/ai/rateLimiter";
 
@@ -74,7 +75,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const plan = await runContentPlanner(validated.data);
+    const selectedProvider =
+      validated.data.provider === "ninerouter"
+        ? new NineRouterContentPlanner(undefined, undefined, validated.data.model)
+        : new GeminiContentPlanner();
+
+    const plan = await runContentPlanner(validated.data, selectedProvider);
     return NextResponse.json(
       { plan },
       {

@@ -23,6 +23,8 @@ export const toneStyleSchema = z.enum([
   "storytelling",
 ]);
 
+export const aiProviderSchema = z.enum(["gemini", "ninerouter"]);
+
 export const planRequestSchema = z.object({
   sourceText: z
     .string()
@@ -40,6 +42,8 @@ export const planRequestSchema = z.object({
   tone: toneStyleSchema,
   audience: z.string().trim().max(120).optional(),
   goal: z.string().trim().max(160).optional(),
+  provider: aiProviderSchema.optional(),
+  model: z.string().trim().max(120).optional(),
 });
 
 export const plannedSlideSchema = z.object({
