@@ -67,6 +67,7 @@ export default function NewProjectWizardPage() {
   const [presetId, setPresetId] = useState(DESIGN_PRESETS[0].id);
   const [aiProvider, setAiProvider] = useState<"gemini" | "ninerouter">("gemini");
   const [nineRouterModels, setNineRouterModels] = useState<string[]>([]);
+  const [modelFilter, setModelFilter] = useState("");
   const [nineRouterAvailable, setNineRouterAvailable] = useState(false);
   const [geminiAvailable, setGeminiAvailable] = useState(true);
   const [selectedModel, setSelectedModel] = useState("");
@@ -542,17 +543,42 @@ export default function NewProjectWizardPage() {
                 {aiProvider === "ninerouter" && (
                   <div className="mt-2.5 flex flex-col gap-1.5">
                     {nineRouterModels.length > 0 ? (
-                      <select
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100"
-                      >
-                        {nineRouterModels.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
+                      <>
+                        {nineRouterModels.length > 15 && (
+                          <input
+                            type="search"
+                            value={modelFilter}
+                            onChange={(e) => {
+                              const q = e.target.value;
+                              setModelFilter(q);
+                              const firstMatch = nineRouterModels.find((m) =>
+                                m.toLowerCase().includes(q.trim().toLowerCase())
+                              );
+                              if (firstMatch) setSelectedModel(firstMatch);
+                            }}
+                            placeholder={`Filter ${nineRouterModels.length} model (mis. kimi, qfmodel, flash)…`}
+                            className="min-h-10 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-xs text-neutral-100 placeholder:text-neutral-500"
+                          />
+                        )}
+                        <select
+                          value={selectedModel}
+                          onChange={(e) => setSelectedModel(e.target.value)}
+                          className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100"
+                        >
+                          {nineRouterModels
+                            .filter((m) =>
+                              m
+                                .toLowerCase()
+                                .includes(modelFilter.trim().toLowerCase())
+                            )
+                            .slice(0, 150)
+                            .map((m) => (
+                              <option key={m} value={m}>
+                                {m}
+                              </option>
+                            ))}
+                        </select>
+                      </>
                     ) : (
                       <input
                         type="text"

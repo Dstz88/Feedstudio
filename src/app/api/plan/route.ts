@@ -6,6 +6,7 @@ import { runContentPlanner } from "@/server/ai/plannerService";
 import { checkRateLimit } from "@/server/ai/rateLimiter";
 
 const MAX_BODY_BYTES = 64 * 1024; // 64 KB guard untuk payload JSON
+export const maxDuration = 60;
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");

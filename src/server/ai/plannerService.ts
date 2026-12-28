@@ -5,7 +5,8 @@ import {
 import { AIContentPlannerProvider, PlanInput } from "@/server/ai/types";
 import { AIPlanResult } from "@/types/domain";
 
-const REQUEST_TIMEOUT_MS = 25_000;
+const GEMINI_TIMEOUT_MS = 25_000;
+const NINEROUTER_TIMEOUT_MS = 55_000;
 const MAX_ATTEMPTS = 2; // 1 permintaan awal + maks 1 retry untuk kegagalan transien
 
 export async function runContentPlanner(
@@ -13,11 +14,15 @@ export async function runContentPlanner(
   provider?: AIContentPlannerProvider
 ): Promise<AIPlanResult> {
   const activeProvider = provider ?? new GeminiContentPlanner();
+  const timeoutMs =
+    activeProvider.providerName === "ninerouter"
+      ? NINEROUTER_TIMEOUT_MS
+      : GEMINI_TIMEOUT_MS;
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const result = await activeProvider.planCarousel(input, controller.signal);
