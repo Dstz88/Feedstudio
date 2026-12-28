@@ -74,9 +74,9 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
     } catch {
       if (signal?.aborted) {
         throw new GeminiPlannerError(
-          "Permintaan ke 9Router melebihi batas waktu 25 detik.",
+          "Permintaan ke 9Router melebihi batas waktu (55 detik). Coba pilih model lain yang lebih cepat (mis. gemini-2.5-flash atau gpt-4o-mini).",
           504,
-          true
+          false
         );
       }
       throw new GeminiPlannerError(
