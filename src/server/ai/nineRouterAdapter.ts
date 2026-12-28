@@ -102,6 +102,13 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
           false
         );
       }
+      if (response.status === 404) {
+        throw new GeminiPlannerError(
+          `Model "${this.model}" tidak ditemukan di 9Router (404). Pilih model lain dari daftar filter.`,
+          404,
+          false
+        );
+      }
       throw new GeminiPlannerError(
         `9Router mengembalikan status error (${response.status}).`,
         502,

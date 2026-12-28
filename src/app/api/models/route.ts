@@ -9,7 +9,7 @@ export async function GET() {
   );
   const nineKey = process.env.NINEROUTER_API_KEY ?? "";
   const hasNineRouter = Boolean(nineBase && nineKey);
-  const defaultNineModel = process.env.NINEROUTER_MODEL || "kimi-k2.7";
+  const defaultNineModel = process.env.NINEROUTER_MODEL || "";
 
   let nineRouterModels: string[] = [];
 
