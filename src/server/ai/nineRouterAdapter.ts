@@ -67,7 +67,7 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
             { role: "user", content: buildUserPrompt(input) },
           ],
           temperature: 0.65,
-          max_tokens: 4096,
+          max_tokens: 2048,
         }),
         signal,
       });
