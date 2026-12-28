@@ -646,7 +646,9 @@ export default function NewProjectWizardPage() {
                   <Sparkles className="h-4 w-4" />
                 )}
                 {isGenerating
-                  ? "Menyusun Outline dengan Gemini…"
+                  ? aiProvider === "ninerouter"
+                    ? `Menyusun Outline (${selectedModel || "9Router"})…`
+                    : "Menyusun Outline dengan Gemini…"
                   : "Susun Outline dengan AI"}
               </button>
 
