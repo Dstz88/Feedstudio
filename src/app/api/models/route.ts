@@ -40,11 +40,8 @@ export async function GET() {
       clearTimeout(timer);
     }
 
-    if (
-      defaultNineModel &&
-      !nineRouterModels.includes(defaultNineModel)
-    ) {
-      nineRouterModels = [defaultNineModel, ...nineRouterModels];
+    if (nineRouterModels.length === 0 && defaultNineModel) {
+      nineRouterModels = [defaultNineModel];
     }
   }
 
