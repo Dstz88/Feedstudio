@@ -67,10 +67,9 @@ export default function NewProjectWizardPage() {
   const [presetId, setPresetId] = useState(DESIGN_PRESETS[0].id);
   const [aiProvider, setAiProvider] = useState<"gemini" | "ninerouter">("gemini");
   const [nineRouterModels, setNineRouterModels] = useState<string[]>([]);
-  const [modelFilter, setModelFilter] = useState("");
   const [nineRouterAvailable, setNineRouterAvailable] = useState(false);
   const [geminiAvailable, setGeminiAvailable] = useState(true);
-  const [selectedModel, setSelectedModel] = useState("");
+  const [selectedModel, setSelectedModel] = useState("Kirik");
   const [isOnline, setIsOnline] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -102,11 +101,11 @@ export default function NewProjectWizardPage() {
         if (nAvail && !gAvail) {
           setAiProvider("ninerouter");
         }
-        if (nModels.length > 0) {
-          setSelectedModel(nModels[0]);
-        } else if (data.providers.ninerouter?.defaultModel) {
-          setSelectedModel(data.providers.ninerouter.defaultModel);
-        }
+        const preferred =
+          nModels.find((m) => m.toLowerCase() === "kirik") ??
+          data.providers.ninerouter?.defaultModel ??
+          "Kirik";
+        setSelectedModel(preferred);
       })
       .catch(() => {});
 
@@ -203,13 +202,6 @@ export default function NewProjectWizardPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        if (aiProvider === "ninerouter" && selectedModel) {
-          setNineRouterModels((prev) => {
-            const remaining = prev.filter((m) => m !== selectedModel);
-            setSelectedModel(remaining[0] ?? "");
-            return remaining;
-          });
-        }
         setAiError(data.error || "Gagal menyusun outline dengan AI.");
         return;
       }
@@ -538,65 +530,14 @@ export default function NewProjectWizardPage() {
                         : "border-neutral-800 bg-neutral-950 text-neutral-300"
                     }`}
                   >
-                    <p className="text-xs font-bold">9Router Proxy</p>
+                    <p className="text-xs font-bold">9Router (Kirik)</p>
                     <p className="text-[11px] text-neutral-400">
                       {nineRouterAvailable
-                        ? `${nineRouterModels.length || 1} model tersedia`
+                        ? `Model aktif: ${selectedModel || "Kirik"}`
                         : "Belum dikonfigurasi"}
                     </p>
                   </button>
                 </div>
-
-                {aiProvider === "ninerouter" && (
-                  <div className="mt-2.5 flex flex-col gap-1.5">
-                    {nineRouterModels.length > 0 ? (
-                      <>
-                        {nineRouterModels.length > 15 && (
-                          <input
-                            type="search"
-                            value={modelFilter}
-                            onChange={(e) => {
-                              const q = e.target.value;
-                              setModelFilter(q);
-                              const firstMatch = nineRouterModels.find((m) =>
-                                m.toLowerCase().includes(q.trim().toLowerCase())
-                              );
-                              if (firstMatch) setSelectedModel(firstMatch);
-                            }}
-                            placeholder={`Filter ${nineRouterModels.length} model (mis. kimi, qfmodel, flash)…`}
-                            className="min-h-10 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-xs text-neutral-100 placeholder:text-neutral-500"
-                          />
-                        )}
-                        <select
-                          value={selectedModel}
-                          onChange={(e) => setSelectedModel(e.target.value)}
-                          className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100"
-                        >
-                          {nineRouterModels
-                            .filter((m) =>
-                              m
-                                .toLowerCase()
-                                .includes(modelFilter.trim().toLowerCase())
-                            )
-                            .slice(0, 150)
-                            .map((m) => (
-                              <option key={m} value={m}>
-                                {m}
-                              </option>
-                            ))}
-                        </select>
-                      </>
-                    ) : (
-                      <input
-                        type="text"
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        placeholder="Nama model 9Router (mis. kimi-k2.7)"
-                        className="min-h-11 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-3 text-neutral-100 placeholder:text-neutral-500"
-                      />
-                    )}
-                  </div>
-                )}
               </div>
 
               <div>

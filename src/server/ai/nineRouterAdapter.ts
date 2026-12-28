@@ -64,7 +64,7 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
     );
     const resolvedKey = apiKey ?? process.env.NINEROUTER_API_KEY ?? "";
     const resolvedModel =
-      model?.trim() || process.env.NINEROUTER_MODEL || "kimi-k2.7";
+      model?.trim() || process.env.NINEROUTER_MODEL || "Kirik";
 
     if (!resolvedBase || !resolvedKey) {
       throw new GeminiPlannerError(
