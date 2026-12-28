@@ -42,6 +42,18 @@ export async function GET() {
 
     if (nineRouterModels.length === 0 && defaultNineModel) {
       nineRouterModels = [defaultNineModel];
+    } else if (nineRouterModels.length > 1) {
+      // Prioritaskan provider OAuth / Free Tier & model :free di atas model berbayar OpenRouter
+      const scoreModel = (id: string): number => {
+        const lower = id.toLowerCase();
+        if (lower === "combo") return 50;
+        if (lower.startsWith("openrouter/") && !lower.includes(":free")) return 100;
+        if (lower.includes(":free")) return 20;
+        return 0; // OAuth / Free Tier langsung (gh/, gc/, kimi/, nv/, ollama/, dll.)
+      };
+      nineRouterModels = [...nineRouterModels].sort(
+        (a, b) => scoreModel(a) - scoreModel(b)
+      );
     }
   }
 
