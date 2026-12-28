@@ -15,10 +15,41 @@ export function normalizeNineRouterBaseUrl(raw: string): string {
   return url;
 }
 
-function stripMarkdownJsonFence(raw: string): string {
+function extractJsonObject(raw: string): string {
   const trimmed = raw.trim();
-  const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenceMatch ? fenceMatch[1].trim() : trimmed;
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const candidate = fenceMatch ? fenceMatch[1].trim() : trimmed;
+  const firstBrace = candidate.indexOf("{");
+  const lastBrace = candidate.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return candidate.slice(firstBrace, lastBrace + 1);
+  }
+  return candidate;
+}
+
+function parseSseContent(rawSse: string): string | undefined {
+  const chunks: string[] = [];
+  for (const line of rawSse.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) continue;
+    const dataStr = trimmed.slice(5).trim();
+    if (!dataStr || dataStr === "[DONE]") continue;
+    try {
+      const obj = JSON.parse(dataStr) as {
+        choices?: Array<{
+          delta?: { content?: string };
+          message?: { content?: string };
+        }>;
+      };
+      const delta = obj.choices?.[0]?.delta?.content;
+      const msg = obj.choices?.[0]?.message?.content;
+      if (typeof delta === "string") chunks.push(delta);
+      else if (typeof msg === "string") chunks.push(msg);
+    } catch {
+      // abaikan chunk SSE non-JSON
+    }
+  }
+  return chunks.length > 0 ? chunks.join("") : undefined;
 }
 
 export class NineRouterContentPlanner implements AIContentPlannerProvider {
@@ -68,6 +99,7 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
           ],
           temperature: 0.65,
           max_tokens: 2048,
+          stream: false,
         }),
         signal,
       });
@@ -132,28 +164,35 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
       );
     }
 
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new GeminiPlannerError(
-        "Respons dari 9Router bukan JSON yang valid.",
-        502,
-        true
-      );
-    }
+    const rawBody = await response.text();
+    let content: string | undefined;
 
-    const content =
-      typeof payload === "object" &&
-      payload !== null &&
-      "choices" in payload &&
-      Array.isArray((payload as { choices?: unknown }).choices)
-        ? (
-            payload as {
-              choices: Array<{ message?: { content?: unknown } }>;
-            }
-          ).choices[0]?.message?.content
-        : undefined;
+    if (rawBody.trimStart().startsWith("data:")) {
+      content = parseSseContent(rawBody);
+    } else {
+      let payload: unknown;
+      try {
+        payload = JSON.parse(rawBody);
+      } catch {
+        throw new GeminiPlannerError(
+          "Respons dari 9Router bukan JSON yang valid.",
+          502,
+          true
+        );
+      }
+
+      content =
+        typeof payload === "object" &&
+        payload !== null &&
+        "choices" in payload &&
+        Array.isArray((payload as { choices?: unknown }).choices)
+          ? (
+              payload as {
+                choices: Array<{ message?: { content?: unknown } }>;
+              }
+            ).choices[0]?.message?.content as string | undefined
+          : undefined;
+    }
 
     if (typeof content !== "string" || !content.trim()) {
       throw new GeminiPlannerError(
@@ -165,7 +204,7 @@ export class NineRouterContentPlanner implements AIContentPlannerProvider {
 
     let parsedJson: unknown;
     try {
-      parsedJson = JSON.parse(stripMarkdownJsonFence(content));
+      parsedJson = JSON.parse(extractJsonObject(content));
     } catch {
       throw new GeminiPlannerError(
         "Format output model 9Router bukan JSON yang valid.",
